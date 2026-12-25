@@ -180,6 +180,26 @@ test("failed scoring is visible and can be retried", async () => {
   assert.match((await admin.send(`/admin/candidates/${id}`)).text, /Score by criterion/);
 });
 
+test("a locked-out candidate can be let back in, then choose a new password", async () => {
+  const { c } = await apply("forgetful");
+  const admin = await boss();
+  assert.match((await admin.send("/admin/reset?q=SAM@example.org")).text, /forgetful/);
+  assert.match((await admin.send("/admin/reset?q=boss")).text, /No candidate has/);
+  const id = String(store.passwordUser("forgetful")!.id);
+  assert.equal((await c.send("/admin/reset", { id })).to, "/apply");
+  assert.equal((await admin.send("/admin/reset", { id: String(store.passwordUser("boss")!.id) })).status, 404);
+
+  const temp = (await admin.send("/admin/reset", { id })).text.match(/class="secret">([^<]+)</)![1]!;
+  assert.equal((await c.send("/apply")).to, "/login"); // Old sessions end.
+  assert.equal((await c.send("/login", { username: "forgetful", password: "a long password" })).status, 401);
+  assert.equal((await c.send("/login", { username: "forgetful", password: temp })).to, "/apply");
+
+  assert.equal((await c.send("/account", { current: "nope", password: "my new password" })).status, 400);
+  assert.equal((await c.send("/account", { current: temp, password: "my new password" })).to, "/account?saved=1");
+  assert.match((await c.send("/apply")).text, /We have your application/);
+  assert.equal((await new Client().send("/login", { username: "forgetful", password: "my new password" })).to, "/apply");
+});
+
 test("forms posted from other sites are blocked", async () => {
   const body = { username: "boss", password: "correct horse battery" };
   assert.equal((await new Client().send("/login", body, { origin: "https://evil.example" })).status, 403);

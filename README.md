@@ -56,7 +56,7 @@ Logins live in the `identities` table, separate from `users`. An OAuth callback 
 
 ## Known limits
 
-- No email is sent. Candidates log in to see updates, and there is no password reset for candidates.
+- No email is sent. Candidates log in to see updates. If one forgets their password, issue a temporary one under **Reset a password** and email it to them.
 - Scanned resumes are refused, because their text cannot be read.
 - Login limits are held in memory and reset when the app restarts.
 

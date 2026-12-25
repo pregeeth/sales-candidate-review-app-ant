@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import multer from "multer";
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 import * as auth from "./auth.ts";
 import { config } from "./config.ts";
@@ -93,6 +94,24 @@ export function createApp(store: Store, queue: Queue) {
     res.redirect("/");
   });
 
+  const signedIn = (_req: Request, res: Response, next: NextFunction) => (res.locals.user ? next() : res.redirect("/login"));
+  app.get("/account", signedIn, (req, res) => void res.send(pub.accountPage(me(res), { saved: req.query.saved === "1" })));
+  app.post("/account", signedIn, async (req, res) => {
+    const user = me(res);
+    const text = (v: unknown) => (typeof v === "string" ? v : "");
+    const [current, password] = [text(req.body.current).slice(0, 200), text(req.body.password)];
+    const fail = (error: string, status = 400) => void res.status(status).send(pub.accountPage(user, { error }));
+    if (password.length < auth.MIN_PASSWORD || password.length > 200) return fail(`Choose a new password with ${auth.MIN_PASSWORD} to 200 characters.`);
+    const key = `account ${user.id}`;
+    if (failures.blocked(key)) return fail("Too many attempts. Wait 15 minutes and try again.", 429);
+    failures.hit(key);
+    if (!(await auth.verifyLogin(store, user.username, current))) return fail("Your current password is not right.");
+    failures.clear(key);
+    store.setPassword(user.id, await auth.hashPassword(password)); // Also ends every session, so start a new one here.
+    auth.startSession(store, res, user.id);
+    res.redirect("/account?saved=1");
+  });
+
   // ---- Candidate ----
   const candidate = auth.requireRole("candidate");
   const upload = multer({
@@ -182,6 +201,18 @@ export function createApp(store: Store, queue: Queue) {
     res.send(admin.dashboard({ user: me(res), rows, group, scoringOn: queue.enabled }));
   });
   router.get("/rubric", (_req, res) => void res.send(admin.rubricPage(me(res))));
+
+  router.get("/reset", (req, res) => {
+    const query = str(req.query.q);
+    res.send(admin.resetPage({ user: me(res), query, found: query ? store.findCandidates(query) : [] }));
+  });
+  router.post("/reset", async (req, res) => {
+    const target = store.candidateById(Number(req.body.id));
+    if (!target) return notFound(res);
+    const password = randomBytes(12).toString("base64url");
+    store.setPassword(target.id, await auth.hashPassword(password));
+    res.send(admin.resetPage({ user: me(res), query: "", found: [], issued: { username: target.username, password } }));
+  });
 
   const showCandidate = (res: Response, row: admin.Row, extra: { error?: string; saved?: boolean } = {}) =>
     void res.status(extra.error ? 400 : 200).send(admin.candidate({

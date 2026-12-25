@@ -164,3 +164,19 @@ ${RUBRIC.map((c) => html`<section class="rub"><h2>${c.name} <small>${c.weight} p
 <p>The studies show which qualities relate to sales performance. They do not prescribe exact weights or cut-offs; those are judgment calls informed by the research, and should be revisited once you see how hires perform. Much of that research used tests and interviews, not resumes, so treat a score as a guide to who to talk to first. Structured interviews are the best single predictor in the 2022 review (validity .42), so ask every finalist the same core questions.</p>
 <p class="hint">Rubric version ${RUBRIC_VERSION}</p>`,
   });
+
+type Account = { id: number; username: string; name: string | null; email: string | null };
+export const resetPage = (o: { user: User; query: string; found: Account[]; issued?: { username: string; password: string } }) =>
+  page({
+    title: "Reset a password",
+    user: o.user,
+    body: html`<div class="narrow"><h1>Reset a candidate's password</h1>
+${o.issued
+  ? html`<div class="notice good" role="status"><p>Temporary password for <strong>${o.issued.username}</strong>:</p><p><code class="secret">${o.issued.password}</code></p><p>It is shown only once. Send it to the email address on their application and ask them to change it under Account.</p></div>`
+  : html`<p>Only reset a password when the request came from the email address on the application.</p>`}
+<form method="get" action="/admin/reset" class="stack"><div class="field"><label for="q">Candidate's username or email</label><input id="q" name="q" value="${o.query}" autocapitalize="none" required></div><button class="button">Find</button></form>
+${o.query && o.found.length === 0 && html`<p class="empty">No candidate has that username or email.</p>`}
+${o.found.map((a) => html`<section class="panel found"><p><strong>${a.name || a.username}</strong><br>Username: ${a.username}<br>Email on application: ${a.email || "none yet"}</p>
+<form method="post" action="/admin/reset"><input type="hidden" name="id" value="${a.id}"><button class="button quiet">Issue a temporary password</button></form></section>`)}
+</div>`,
+  });

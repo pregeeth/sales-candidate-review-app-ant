@@ -41,14 +41,28 @@ ${errorBox(o.error)}
     ${reg && html`<p class="hint" id="uh">3 to 40 letters, numbers, dots, dashes or underscores.</p>`}
     <input id="username" name="username" value="${o.username}" autocomplete="username" autocapitalize="none" required ${reg && html`aria-describedby="uh"`}></div>
   <div class="field"><label for="password">Password</label>
-    ${reg && html`<p class="hint" id="ph">At least ${MIN_PASSWORD} characters. Keep it safe: there is no automatic reset yet.</p>`}
+    ${reg && html`<p class="hint" id="ph">At least ${MIN_PASSWORD} characters. Keep it safe: only our team can reset it.</p>`}
     <input id="password" name="password" type="password" autocomplete="${reg ? "new-password" : "current-password"}" required ${reg && html`minlength="${MIN_PASSWORD}" aria-describedby="ph"`}></div>
   <button class="button">${reg ? "Create account" : "Log in"}</button>
 </form>
 <p>${reg ? html`Already have an account? <a href="/login">Log in</a>` : html`New here? <a href="/register">Create an account</a>`}</p>
+${!reg && config.contactEmail && html`<p>Forgot your password? Write to ${contact()} from the email address on your application.</p>`}
 </div>`,
   });
 };
+
+export const accountPage = (user: User, o: { error?: string; saved?: boolean } = {}) =>
+  page({
+    title: "Account",
+    user,
+    body: html`<div class="narrow"><h1>Change your password</h1><p>You are logged in as <strong>${user.username}</strong>.</p>
+${o.saved && html`<p class="notice good" role="status">Password changed. Other devices have been logged out.</p>`}${errorBox(o.error)}
+<form method="post" action="/account" class="stack">
+  <div class="field"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required></div>
+  <div class="field"><label for="password">New password</label><p class="hint" id="ph">At least ${MIN_PASSWORD} characters.</p><input id="password" name="password" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD}" aria-describedby="ph" required></div>
+  <button class="button">Change password</button>
+</form></div>`,
+  });
 
 export function applyForm(o: { user: User; app: Application; resume?: string; errors?: Record<string, string>; saved?: boolean }) {
   const d = o.app.data;

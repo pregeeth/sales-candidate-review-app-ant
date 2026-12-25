@@ -9,7 +9,7 @@ a{color:var(--link);text-underline-offset:.15em}
 .top{border-bottom:1px solid var(--line)}
 .bar{max-width:76rem;margin:auto;padding:.8rem 1.25rem;display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:.55rem;font-weight:700;color:var(--ink);text-decoration:none}.brand span{font-weight:400;color:var(--soft)}
-.top nav{display:flex;gap:1.25rem;align-items:center}.top nav a{text-decoration:none;font-weight:500}
+.top nav{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;align-items:center}.top nav a{text-decoration:none;font-weight:500}
 button.link{background:none;border:0;padding:0;font:inherit;font-weight:500;color:var(--link);cursor:pointer}
 main{max-width:50rem;margin:auto;padding:2.25rem 1.25rem 5rem}main.wide{max-width:76rem}.narrow{max-width:32rem}
 h1{font-size:2rem;line-height:1.15;letter-spacing:-.02em;margin:0 0 .75rem;text-wrap:balance}
@@ -37,6 +37,7 @@ input[type=radio]{accent-color:var(--brand)}.actions{display:flex;gap:.75rem;fle
 .tabs a{padding:.6rem 0;text-decoration:none;color:var(--soft);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}.tabs a[aria-current]{color:var(--ink);border-color:var(--brand)}.tabs b{font-weight:400;margin-left:.15rem}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th{text-align:left;font-size:.92rem;color:var(--soft);font-weight:500}th,td{padding:.75rem 1rem .75rem 0;border-bottom:1px solid var(--line);vertical-align:top}
 .list td small{display:block}.list th,.list td{white-space:nowrap}.score{font-size:1.4rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.name{font-weight:600}.todo{color:var(--warn-ink);font-weight:600}
+.secret{font-size:1.3rem;user-select:all}.found{margin-top:1.5rem}
 .empty{padding:2.5rem 0;color:var(--soft)}
 .meter{display:inline-flex;gap:3px;vertical-align:middle}.meter i{width:1.35rem;height:.6rem;border-radius:2px;background:#dbe5e4}.meter .f2{background:var(--brand)}.meter .f1{background:linear-gradient(90deg,var(--brand) 50%,#dbe5e4 50%)}
 .badge{display:inline-block;border-radius:6px;padding:.2rem .6rem;font-weight:600;font-size:.95rem;white-space:nowrap}.t-A{background:var(--good);color:var(--good-ink)}.t-B{background:var(--warn);color:var(--warn-ink)}.t-NR{background:#e8edec;color:#3f5153}

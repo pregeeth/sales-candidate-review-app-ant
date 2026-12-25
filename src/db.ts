@@ -140,6 +140,15 @@ export function openStore(dir: string) {
       db.prepare("UPDATE identities SET password_hash = ? WHERE provider = 'password' AND user_id = ?").run(hash, userId);
       db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
     }),
+    /** Candidates whose username or application email matches exactly, for password resets. */
+    findCandidates: (query: string) =>
+      db.prepare(
+        `SELECT u.id, u.username, json_extract(a.data, '$.full_name') AS name, json_extract(a.data, '$.email') AS email
+         FROM users u LEFT JOIN applications a ON a.user_id = u.id
+         WHERE u.role = 'candidate' AND (u.username = @q OR json_extract(a.data, '$.email') = @q COLLATE NOCASE) ORDER BY u.id LIMIT 20`,
+      ).all({ q: query }) as { id: number; username: string; name: string | null; email: string | null }[],
+    candidateById: (id: number) =>
+      db.prepare("SELECT id, username, role FROM users WHERE id = ? AND role = 'candidate'").get(id) as User | undefined,
     hasAdmin: () => Boolean(db.prepare("SELECT 1 FROM users WHERE role = 'admin'").get()),
     addSession: (hash: string, userId: number, expires: number) => {
       db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(Date.now());

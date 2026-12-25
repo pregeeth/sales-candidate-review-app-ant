@@ -4,9 +4,9 @@ import { html, type Safe } from "./html.ts";
 export function page(o: { title: string; user?: User; body: Safe; wide?: boolean }): string {
   const nav =
     o.user?.role === "admin"
-      ? html`<a href="/admin">Candidates</a><a href="/admin/rubric">Rubric</a>`
+      ? html`<a href="/admin">Candidates</a><a href="/admin/rubric">Rubric</a><a href="/admin/reset">Reset a password</a><a href="/account">Account</a>`
       : o.user
-        ? html`<a href="/apply">My application</a>`
+        ? html`<a href="/apply">My application</a><a href="/account">Account</a>`
         : html`<a href="/login">Log in</a>`;
   return html`<!doctype html>
 <html lang="en">
